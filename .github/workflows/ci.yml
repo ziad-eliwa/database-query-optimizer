@@ -1,0 +1,29 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create build directory
+        run: mkdir -p build
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build -j$(nproc)
+
+      - name: Run tests
+        run: |
+          cd build
+          ./query-optimizer --query "SELECT * FROM A, B, C WHERE A.id = B.id AND B.id = C.id"
+          ./query-optimizer --query "SELECT * FROM A, B, C, D WHERE A.id = B.id AND B.id = C.id AND C.id = D.id"
